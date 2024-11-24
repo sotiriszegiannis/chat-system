@@ -22,6 +22,7 @@ namespace TextToSpeech
     /// </summary>
     sealed partial class App : Application
     {
+        private static readonly Tcp.Server _server = new Tcp.Server();
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
         /// executed, and as such is the logical equivalent of main() or WinMain().
@@ -70,6 +71,8 @@ namespace TextToSpeech
                 }
                 // Ensure the current window is active
                 Window.Current.Activate();
+                EndPoints.Register(_server);
+                _server.StartListening();
             }
         }
 
