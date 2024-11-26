@@ -21,7 +21,7 @@ namespace TextToSpeech
                     Console.WriteLine("Invalid request.");
                     return;
                 }
-                await new TextToSpeech.EndPointHandlers.TextToSpeechEndPointHandler().Handle(new EndPointHandlers.TextToSpeechEndPoint(request.Text));
+                await new TextToSpeech.EndPointHandlers.TextToSpeechEndPointHandler().Handle(new EndPointHandlers.TextToSpeechEndPoint(request.Text,request.Guid));
             });
         }
     }

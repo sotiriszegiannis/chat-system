@@ -28,6 +28,20 @@ namespace WebApiGateway
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
+                app.UseCors(policy =>
+                    policy.AllowAnyOrigin()
+                          .AllowAnyHeader()
+                          .AllowAnyMethod());
+            }
+            else
+            {
+                app.UseCors(policy =>
+                    policy.WithOrigins(
+                                "https://your-production-domain.com",
+                                "https://localhost"
+                                )
+                          .AllowAnyHeader()
+                          .AllowAnyMethod());
             }
 
             app.UseHttpsRedirection();

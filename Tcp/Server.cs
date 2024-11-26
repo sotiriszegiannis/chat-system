@@ -41,7 +41,7 @@ namespace Tcp
         private async Task HandleClient(Socket clientSocket)
         {
             byte[] buffer = new byte[20400];
-
+            var response = new TcpResponse();
             try
             {
                 int bytesRead = clientSocket.Receive(buffer);
@@ -52,26 +52,27 @@ namespace Tcp
                 if (request == null)
                 {
                     Console.WriteLine("Invalid request.");
-                    return;
+                    response.Error = "Invalid request.";
                 }
-                EndPointHandler handler = _endPointHandlers?.FirstOrDefault(x => x.EndPoint == request.EndPoint);
-                if (handler != null)
+                else
                 {
-                    await handler.Handler(request.Json);
-                }
-
-                Console.WriteLine("Received: " + receivedData);
-
-                // Optionally, send a response back
-                string response = "Data received.";
-                clientSocket.Send(System.Text.Encoding.UTF8.GetBytes(response));
+                    EndPointHandler handler = _endPointHandlers?.FirstOrDefault(x => x.EndPoint == request.EndPoint);
+                    if (handler != null)
+                    {
+                        await handler.Handler(request.Json);
+                        response.IsSuccess = true;
+                    }
+                }                
             }
             catch (Exception ex)
             {
                 Console.WriteLine("Error: " + ex.Message);
+                response.IsSuccess = false;
+                response.Error = ex.Message;
             }
             finally
             {
+                clientSocket.Send(System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(response)));
                 clientSocket.Close();
                 Console.WriteLine("Client disconnected.");
             }

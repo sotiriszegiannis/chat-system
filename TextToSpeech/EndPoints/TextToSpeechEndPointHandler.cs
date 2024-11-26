@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using TextToSpeech.Interfaces;
 
 namespace TextToSpeech.EndPointHandlers
@@ -10,16 +6,18 @@ namespace TextToSpeech.EndPointHandlers
     public class TextToSpeechEndPoint
     {
         public string Text { get;}
-        public TextToSpeechEndPoint(string text)
+        public string Guid { get; set; }
+        public TextToSpeechEndPoint(string text, string guid)
         {
             Text = text;
+            Guid = guid;
         }
     }
     internal class TextToSpeechEndPointHandler : IEndPointHandler<TextToSpeechEndPoint>
     {
         public async Task Handle(TextToSpeechEndPoint data)
         {
-            await new SpeechGenerator().GenerateAndSaveAudioAsync(data.Text,"text.mp3");
+            await new SpeechGenerator().GenerateAndSaveAudioAsync(data.Text,$"{data.Guid}.mp3");
         }
     }
 }

@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>aspnet-WebApiGateway-f1bedd6f-5d9d-4e9c-ac74-49661c6b0a3b</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <Configurations>Debug;Release;WebApiAndSpeechApp_NoDebug</Configurations>
   </PropertyGroup>
 
   <ItemGroup>

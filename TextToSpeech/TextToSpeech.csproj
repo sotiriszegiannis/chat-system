@@ -176,6 +176,18 @@
   <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0' ">
     <VisualStudioVersion>14.0</VisualStudioVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'WebApiAndSpeechApp_NoDebug|x86'">
+    <OutputPath>bin\x86\WebApiAndSpeechApp_NoDebug\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'WebApiAndSpeechApp_NoDebug|ARM'">
+    <OutputPath>bin\ARM\WebApiAndSpeechApp_NoDebug\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'WebApiAndSpeechApp_NoDebug|ARM64'">
+    <OutputPath>bin\ARM64\WebApiAndSpeechApp_NoDebug\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'WebApiAndSpeechApp_NoDebug|x64'">
+    <OutputPath>bin\x64\WebApiAndSpeechApp_NoDebug\</OutputPath>
+  </PropertyGroup>
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
