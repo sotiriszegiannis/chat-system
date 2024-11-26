@@ -16,7 +16,8 @@ namespace WebApiGateway.Controllers
     public class TextToSpeechController : ControllerBase
     {
         private readonly ILogger<TextToSpeechController> _logger;
-
+        private static string _userChatHistory = string.Empty;
+        private static string _agentChatHistory = string.Empty;
         public TextToSpeechController(ILogger<TextToSpeechController> logger)
         {
             _logger = logger;
@@ -48,13 +49,14 @@ namespace WebApiGateway.Controllers
             }
         }
         private async Task ProcessText(string text,string guid)
-        {
-            var response = await new ChatGptClient.Chat().Submit(text);
-            
+        {            
+            var response = await new ChatGptClient.Chat().Submit(text,_userChatHistory,_agentChatHistory);
+            _userChatHistory += "\n" + text;
+            _agentChatHistory += "\n" + response.ClearTextFormat;
             await new Tcp.Client().Send(new TcpRequest("TextToSpeech",
                 JsonSerializer.Serialize(new TextToSpeechRequest
                 {
-                    Text = response,
+                    Text = response.SsmlFormat,
                     Guid = guid
                 }
                )));
