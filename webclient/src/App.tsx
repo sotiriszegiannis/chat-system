@@ -9,24 +9,33 @@ enum InteractionState {
 }
 function App() {
 	
-	var webApiUrl = 'https://localhost:7054/TextToSpeech';
-	var speechResponsesAudioFilesUrl = 'http://chat-bot-for-students-speech-files';
-	//const [isListening, setIsListening] = useState(false);
+	var webApiUrl = import.meta.env.VITE_API_URL; 
+	var speechResponsesAudioFilesUrl = import.meta.env.VITE_SPEECH_RESPONSES_URL;
 	const [showForm, setShowForm] = useState(false);
 	const [fileName, setFileName] = useState('');
 	const [transcript, setTranscript] = useState('');
 	const [error, setError] = useState<string | null>(null);
-	const [interimTranscript, setInterimTranscript] = useState('');
-	//const [isUrlAvailable, setIsUrlAvailable] = useState(false);
-	//const [micIsInitialized, setMicIsInitialized] = useState(false);
-	const [interactionState, setInteractionState] = useState(InteractionState.ReadyToStartListening);
-	//setInteractionState(InteractionState.ReadyToStartListening);
+	const [interimTranscript, setInterimTranscript] = useState('');	
+	const [interactionState, setInteractionState] = useState(InteractionState.ReadyToStartListening);	
 	let recognition: any;
 	const interactionStateRef = useRef(interactionState);
-	/*const fileNameRef = useRef(fileName);*/
+	
 	useEffect(() => {
 		interactionStateRef.current = interactionState;
 	}, [interactionState]);
+	useEffect(() => {
+		if (interactionStateRef.current == InteractionState.WaitingForResponse && fileName !== '') {
+			const url = `${speechResponsesAudioFilesUrl}/${fileName}.mp3`; // Replace with the URL you want to check
+			const interval = setInterval(() => checkUrl(url), 450);
+
+			// Cleanup interval on component unmount
+			return () => {
+				clearInterval(interval);
+			}
+		}
+
+	}, [interactionState, fileName]);	
+
 	const audioRef = useRef<HTMLAudioElement | null>(null);
 	const playAudio = (audioPath: string, onEndcallback: (() => void) | null = null) => {
 		if (!audioRef.current) {
@@ -59,19 +68,7 @@ function App() {
 				return;
 			});
 	};
-	useEffect(() => {
-		if (interactionStateRef.current == InteractionState.WaitingForResponse && fileName!=='') {			
-			const url = `${speechResponsesAudioFilesUrl}/${fileName}.mp3`; // Replace with the URL you want to check
-			const interval = setInterval(() => checkUrl(url), 450);
-
-			// Cleanup interval on component unmount
-			return () => {
-				clearInterval(interval);
-			}
-		}
-		
-	}, [interactionState,fileName]);	
-
+	
 	if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
 		const SpeechRecognition =
 			(window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;

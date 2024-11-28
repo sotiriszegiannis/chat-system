@@ -25,6 +25,19 @@ namespace TextToSpeech
         public MainPage()
         {
             this.InitializeComponent();
+            //this.Loaded += MainPage_Loaded;
+            WriteToLog($"Log path={App.LogPath}");
+        }
+        private void MainPage_Loaded(object sender, RoutedEventArgs e)
+        {
+            WriteToLog($"Log path={App.LogPath}");
+        }
+        private void WriteToLog(string message)
+        {
+            LogTextBox.Text += $"{DateTime.Now:HH:mm:ss} - {message}\n";
+
+            // Scroll to the bottom
+            LogTextBox.Select(LogTextBox.Text.Length, 0);            
         }
     }
 }

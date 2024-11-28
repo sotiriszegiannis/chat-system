@@ -6,9 +6,16 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
-    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+	Loaded="MainPage_Loaded">
 
-    <Grid>
-
-    </Grid>
+	<Grid>
+		<TextBox x:Name="LogTextBox"
+         AcceptsReturn="True"
+         IsReadOnly="True"
+         TextWrapping="Wrap"
+         FontFamily="Consolas"
+         FontSize="14" Margin="0,400,0,231"
+	     Text="This is hard-coded text in the TextBox." />
+	</Grid>
 </Page>

@@ -5,16 +5,21 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 namespace Tcp
 {
     public class Server
     {
+        private ServerConfiguration _serverConfiguration;
         private Socket _listenerSocket;
+        private ILogger<Server> _logger;
         private List<EndPointHandler> _endPointHandlers = new List<EndPointHandler>();
 
-        public Server()
+        public Server(ServerConfiguration serverConfiguration,ILogger<Server> logger)
         {
-            _listenerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            _serverConfiguration = serverConfiguration;
+            _logger = logger;
+            _listenerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);            
         }
         public void RegisterEndPoint(string endPoint, Func<string, Task> handler)
         {
@@ -22,16 +27,18 @@ namespace Tcp
         }
         public async Task StartListening()
         {
-            IPEndPoint ipEnd = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 9000);
+            IPEndPoint ipEnd = new IPEndPoint(IPAddress.Parse(_serverConfiguration.IpAddress), _serverConfiguration.Port);
             _listenerSocket.Bind(ipEnd);
             _listenerSocket.Listen(5);
 
-            Console.WriteLine("Server is listening on 127.0.0.1:9000");
+            _logger.LogInformation("Server is listening on {0}:{1}", _serverConfiguration.IpAddress, _serverConfiguration.Port);
 
             while (true)
             {
                 Socket clientSocket = _listenerSocket.Accept();
-                Console.WriteLine("Client connected.");
+                var clientEndPoint = clientSocket.RemoteEndPoint?.ToString(); // Get the client IP and port
+                _logger.LogInformation($"Client connected. IP: {clientEndPoint}");
+
 
                 // Handle client communication in a separate method or thread
                 await HandleClient(clientSocket);
@@ -51,7 +58,7 @@ namespace Tcp
                 TcpRequest request = JsonSerializer.Deserialize<TcpRequest>(receivedData);
                 if (request == null)
                 {
-                    Console.WriteLine("Invalid request.");
+                    _logger.LogError("Invalid request.Error during deserialization of receivedData obj");
                     response.Error = "Invalid request.";
                 }
                 else
@@ -66,7 +73,7 @@ namespace Tcp
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error: " + ex.Message);
+                _logger.LogError(ex.Message);
                 response.IsSuccess = false;
                 response.Error = ex.Message;
             }
@@ -74,7 +81,7 @@ namespace Tcp
             {
                 clientSocket.Send(System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(response)));
                 clientSocket.Close();
-                Console.WriteLine("Client disconnected.");
+                _logger.LogInformation("Client disconnected.");
             }
         }
     }

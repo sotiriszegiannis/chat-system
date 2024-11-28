@@ -1,18 +1,15 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Serilog;
+using Tcp;
+using TextToSpeech.POCO;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
+using Windows.Storage;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Controls.Primitives;
-using Windows.UI.Xaml.Data;
-using Windows.UI.Xaml.Input;
-using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
 
 namespace TextToSpeech
@@ -22,7 +19,9 @@ namespace TextToSpeech
     /// </summary>
     sealed partial class App : Application
     {
-        private static readonly Tcp.Server _server = new Tcp.Server();
+        private static Tcp.Server _server = null;
+        public static string LogPath { get; private set; }
+        public static ServiceProvider ServiceProvider { get; private set; }
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
         /// executed, and as such is the logical equivalent of main() or WinMain().
@@ -31,15 +30,48 @@ namespace TextToSpeech
         {
             this.InitializeComponent();
             this.Suspending += OnSuspending;
-        }
 
+        }
+        private async Task ConfigureServices()
+        {
+            try
+            {
+                var serviceCollection = new ServiceCollection();
+                var Config = await AppConfiguration.LoadAsync<AppConfig>("appsettings.json");
+
+                var logPath = LogPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "Logs", "SpeechToText.log");
+
+                // Register your services
+                Log.Logger = new LoggerConfiguration()
+                                    .WriteTo.File(logPath, rollingInterval: RollingInterval.Day)
+                                    .CreateLogger();
+                //Log.Logger = new LoggerConfiguration()
+                //    .WriteTo.Sink(new UwpFileSink("app.log"))
+                //    .CreateLogger();
+                serviceCollection.AddScoped(x => new ServerConfiguration(Config.SpeechServer.Ip, Config.SpeechServer.Port));
+                serviceCollection.AddScoped<Tcp.Server>();
+                serviceCollection.AddLogging(loggingBuilder =>
+                {
+                    loggingBuilder.AddSerilog(); // Add Serilog as the logging provider
+                });
+
+                ServiceProvider = serviceCollection.BuildServiceProvider();
+                _server = ServiceProvider.GetService<Tcp.Server>();
+                Log.Information("Services configured successfully");
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error in ConfigureServices");
+            }
+        }
         /// <summary>
         /// Invoked when the application is launched normally by the end user.  Other entry points
         /// will be used such as when the application is launched to open a specific file.
         /// </summary>
         /// <param name="e">Details about the launch request and process.</param>
-        protected override void OnLaunched(LaunchActivatedEventArgs e)
+        protected async override void OnLaunched(LaunchActivatedEventArgs e)
         {
+            await ConfigureServices();
             Frame rootFrame = Window.Current.Content as Frame;
 
             // Do not repeat app initialization when the Window already has content,
@@ -71,8 +103,12 @@ namespace TextToSpeech
                 }
                 // Ensure the current window is active
                 Window.Current.Activate();
+
                 EndPoints.Register(_server);
-                _server.StartListening();
+                Task.Run(() =>
+                {
+                    _server.StartListening();
+                });
             }
         }
 

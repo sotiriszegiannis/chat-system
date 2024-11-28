@@ -1,6 +1,4 @@
-using System;
 using System.Text.Json;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Identity.Web.Resource;
 using Shared.Requests;
@@ -16,16 +14,21 @@ namespace WebApiGateway.Controllers
     public class TextToSpeechController : ControllerBase
     {
         private readonly ILogger<TextToSpeechController> _logger;
+        private readonly Client _client;
+        private readonly ServerConfiguration _speechServerConfiguration;
         private static string _userChatHistory = string.Empty;
         private static string _agentChatHistory = string.Empty;
-        public TextToSpeechController(ILogger<TextToSpeechController> logger)
+        public TextToSpeechController(ILogger<TextToSpeechController> logger,Client client,ServerConfiguration serverConfiguration)
         {
             _logger = logger;
+            _client = client;
+            _speechServerConfiguration = serverConfiguration;
         }
 
         [HttpPost(Name = "Generate")]
         public async Task<ActionResult<TextToSpeechResponse>> Generate(string text)
         {
+            _logger.LogInformation("Generating speech for text: {text}", text);
             var guid = Guid.NewGuid().ToString();
             //TODO:properly await or queue the process
             ProcessText(text,guid);            
@@ -33,33 +36,24 @@ namespace WebApiGateway.Controllers
             {
                 FileName = guid
             });
-            
-            
-        }
-        [HttpGet]
-        public async Task GetSpeechAudioUrl(string guid)
-        {
-            Response.ContentType = "text/event-stream";
-
-            for (int i = 0; i < 10; i++)
-            {
-                await Response.WriteAsync($"data: Message {i} at {DateTime.Now}\n\n");
-                await Response.Body.FlushAsync();
-                await Task.Delay(1000); // Simulate periodic updates
-            }
-        }
+        }        
         private async Task ProcessText(string text,string guid)
         {            
-            var response = await new ChatGptClient.Chat().Submit(text,_userChatHistory,_agentChatHistory);
+            var responseFromChatGpt = await new ChatGptClient.Chat().Submit(text,_userChatHistory,_agentChatHistory);
+            _logger.LogInformation("got response from chat: {response}", responseFromChatGpt);
             _userChatHistory += "\n" + text;
-            _agentChatHistory += "\n" + response.ClearTextFormat;
-            await new Tcp.Client().Send(new TcpRequest("TextToSpeech",
+            _agentChatHistory += "\n" + responseFromChatGpt.ClearTextFormat;
+            var responseFromSpeechServer=await _client.Send(new TcpRequest("TextToSpeech",
                 JsonSerializer.Serialize(new TextToSpeechRequest
                 {
-                    Text = response.SsmlFormat,
+                    Text = responseFromChatGpt.SsmlFormat,
                     Guid = guid
                 }
-               )));
+               )),_speechServerConfiguration.IpAddress,_speechServerConfiguration.Port);
+            if(responseFromSpeechServer)
+                _logger.LogInformation("sent request to text to speech service for guid"+guid);
+            else
+                _logger.LogError("Error occurred while sending request to text to speech service for guid" + guid);
         }
     }
 }

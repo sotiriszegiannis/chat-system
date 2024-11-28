@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using TextToSpeech.Interfaces;
 
 namespace TextToSpeech.EndPointHandlers
@@ -15,9 +16,22 @@ namespace TextToSpeech.EndPointHandlers
     }
     internal class TextToSpeechEndPointHandler : IEndPointHandler<TextToSpeechEndPoint>
     {
+        private readonly ILogger<TextToSpeechEndPointHandler> _logger;
+        public TextToSpeechEndPointHandler(ILogger<TextToSpeechEndPointHandler> logger)
+        {
+            _logger = logger;
+        }
         public async Task Handle(TextToSpeechEndPoint data)
         {
-            await new SpeechGenerator().GenerateAndSaveAudioAsync(data.Text,$"{data.Guid}.mp3");
+            _logger.LogInformation($"Handling TextToSpeechEndPoint with text: {data.Text}");
+            try
+            {
+                await new SpeechGenerator().GenerateAndSaveAudioAsync(data.Text, $"{data.Guid}.mp3");
+                _logger.LogInformation($"TextToSpeechEndPoint handled successfully");
+            }catch (System.Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while handling TextToSpeechEndPoint");
+            }
         }
     }
 }

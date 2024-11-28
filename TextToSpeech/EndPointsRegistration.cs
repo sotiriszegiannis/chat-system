@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Tcp;
+using TextToSpeech.EndPointHandlers;
 
 namespace TextToSpeech
 {
@@ -21,7 +24,7 @@ namespace TextToSpeech
                     Console.WriteLine("Invalid request.");
                     return;
                 }
-                await new TextToSpeech.EndPointHandlers.TextToSpeechEndPointHandler().Handle(new EndPointHandlers.TextToSpeechEndPoint(request.Text,request.Guid));
+                await new TextToSpeechEndPointHandler(App.ServiceProvider.GetService<ILogger<TextToSpeechEndPointHandler>>()).Handle(new EndPointHandlers.TextToSpeechEndPoint(request.Text,request.Guid));
             });
         }
     }

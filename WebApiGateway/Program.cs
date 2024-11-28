@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Identity.Abstractions;
 using Microsoft.Identity.Web;
 using Microsoft.Identity.Web.Resource;
+using Serilog;
+using Tcp;
 
 namespace WebApiGateway
 {
@@ -20,6 +22,10 @@ namespace WebApiGateway
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Host.UseSerilog((context, configuration) =>
+                                configuration.ReadFrom.Configuration(context.Configuration));
+            builder.Services.AddScoped<Client>();
+            builder.Services.AddSingleton(x => new ServerConfiguration(builder.Configuration["SpeechServer:Ip"], int.Parse(builder.Configuration["SpeechServer:Port"]!)));
 
             var app = builder.Build();
 
