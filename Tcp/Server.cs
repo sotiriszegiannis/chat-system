@@ -27,21 +27,28 @@ namespace Tcp
         }
         public async Task StartListening()
         {
-            IPEndPoint ipEnd = new IPEndPoint(IPAddress.Parse(_serverConfiguration.IpAddress), _serverConfiguration.Port);
-            _listenerSocket.Bind(ipEnd);
-            _listenerSocket.Listen(5);
-
-            _logger.LogInformation("Server is listening on {0}:{1}", _serverConfiguration.IpAddress, _serverConfiguration.Port);
-
-            while (true)
+            try
             {
-                Socket clientSocket = _listenerSocket.Accept();
-                var clientEndPoint = clientSocket.RemoteEndPoint?.ToString(); // Get the client IP and port
-                _logger.LogInformation($"Client connected. IP: {clientEndPoint}");
+                IPEndPoint ipEnd = new IPEndPoint(IPAddress.Parse(_serverConfiguration.IpAddress), _serverConfiguration.Port);
+                _listenerSocket.Bind(ipEnd);
+                _listenerSocket.Listen(5);
+
+                _logger.LogInformation("Server is listening on {0}:{1}", _serverConfiguration.IpAddress, _serverConfiguration.Port);
+
+                while (true)
+                {
+                    Socket clientSocket = _listenerSocket.Accept();
+                    var clientEndPoint = clientSocket.RemoteEndPoint?.ToString(); // Get the client IP and port
+                    _logger.LogInformation($"Client connected. IP: {clientEndPoint}");
 
 
-                // Handle client communication in a separate method or thread
-                await HandleClient(clientSocket);
+                    // Handle client communication in a separate method or thread
+                    await HandleClient(clientSocket);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
             }
         }
 
