@@ -26,14 +26,13 @@ namespace WebApiGateway
                                 configuration.ReadFrom.Configuration(context.Configuration));
             builder.Services.AddScoped<Client>();
             builder.Services.AddSingleton(x => new ServerConfiguration(builder.Configuration["SpeechServer:Ip"], int.Parse(builder.Configuration["SpeechServer:Port"]!)));
-
+         
             var app = builder.Build();
-
+            app.UseSwagger();
+            app.UseSwaggerUI();
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
-            {
-                app.UseSwagger();
-                app.UseSwaggerUI();
+            {                
                 app.UseCors(policy =>
                     policy.AllowAnyOrigin()
                           .AllowAnyHeader()
@@ -56,7 +55,7 @@ namespace WebApiGateway
 
 
             app.MapControllers();
-
+            Console.WriteLine("Starting server");
             app.Run();
         }
     }

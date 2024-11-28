@@ -22,4 +22,7 @@
     <!-- Folder where production build objects will be placed -->
     <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
   </PropertyGroup>
+  <Target Name="PrepublishScript" BeforeTargets="Publish">
+	<Exec Command="npm run build" />
+  </Target>
 </Project>
