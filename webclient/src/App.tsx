@@ -1,5 +1,6 @@
 ﻿import { useState, useRef, useEffect } from 'react'
 import './App.css'
+import teacherAvatar from './assets/teacher-avatar.jpeg';
 enum InteractionState {
 	ReadyToStartListening=0,
 	Listening=1,
@@ -15,7 +16,8 @@ function App() {
 	const [fileName, setFileName] = useState('');
 	const [transcript, setTranscript] = useState('');
 	const [error, setError] = useState<string | null>(null);
-	const [interimTranscript, setInterimTranscript] = useState('');	
+	const [interimTranscript, setInterimTranscript] = useState('');
+	const [lastPlayedFileName, setLastPlayedFileName] = useState('');
 	const [interactionState, setInteractionState] = useState(InteractionState.ReadyToStartListening);	
 	let recognition: any;
 	const interactionStateRef = useRef(interactionState);
@@ -45,28 +47,31 @@ function App() {
 		audioRef.current.onended = onEndcallback;
 	};
 	const checkUrl = (url: string) => {
-		fetch(url)
-			.then(response => {
-				if (response.status === 200) {
-					setInteractionState(InteractionState.ResponseHasBeenReceived); // URL exists and returns a 200
-					if (audioRef.current) {
-						audioRef.current.pause();
-						audioRef.current.currentTime = 0; // Reset the time
-						audioRef.current = new Audio(`${speechResponsesAudioFilesUrl}/${fileName}.mp3`);
-						audioRef.current.onended = () => {
-							setInteractionState(InteractionState.ReadyToStartListening);
+		if (lastPlayedFileName.trim()=='' || !url.includes(lastPlayedFileName)) {
+			fetch(url)
+				.then(response => {
+					if (response.status === 200) {
+						setInteractionState(InteractionState.ResponseHasBeenReceived); // URL exists and returns a 200
+						if (audioRef.current) {
+							audioRef.current.pause();
+							audioRef.current.currentTime = 0; // Reset the time
+							audioRef.current = new Audio(`${speechResponsesAudioFilesUrl}/${fileName}.mp3`);
+							audioRef.current.onended = () => {
+								setInteractionState(InteractionState.ReadyToStartListening);
+							}
+							audioRef.current.play();
+							setLastPlayedFileName(fileName);
 						}
-						audioRef.current.play();						
+					} else if (response.status === 404) {
+						// Handle 404 silently without logging to console
+						// You can leave this block empty or just return here if needed
+						return;
 					}
-				} else if (response.status === 404) {
-					// Handle 404 silently without logging to console
-					// You can leave this block empty or just return here if needed
+				})
+				.catch(() => {
 					return;
-				}
-			})
-			.catch(() => {				
-				return;
-			});
+				});
+		}
 	};
 	
 	if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -83,6 +88,7 @@ function App() {
 				for (let i = event.resultIndex; i < event.results.length; i++) {
 					const transcriptPart = event.results[i][0].transcript;
 					_interimTranscript += transcriptPart;
+					console.log(_interimTranscript);
 					//if (event.results[i].isFinal) {
 					//	setTranscript((prev) => prev + transcriptPart);
 					//} else {						
@@ -153,7 +159,7 @@ function App() {
 					Εναρξη συνομιλίας
 				</button>
 				<div style={{ display: showForm ? 'block' : 'none' }}>
-					<h1>Chat bot for students</h1>
+					<img src={teacherAvatar} style={{ height: '30em', display: 'block' }} />
 					{error && <p style={{ color: 'red' }}>{error}</p>}
 					<button onClick={startListening} disabled={interactionState!=InteractionState.ReadyToStartListening}>
 						Start Listening

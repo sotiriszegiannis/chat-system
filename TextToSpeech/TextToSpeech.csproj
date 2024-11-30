@@ -129,6 +129,7 @@
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
     <Compile Include="AppConfiguration.cs" />
+    <None Include="LoopbackExemptionScript.ps1" />
     <Compile Include="UwpFileSink.cs" />
     <Compile Include="POCO\AppConfig.cs" />
     <Compile Include="POCO\SpeechServerConfig.cs" />

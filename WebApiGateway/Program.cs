@@ -46,7 +46,7 @@ namespace WebApiGateway
                             // Allow http and https for localhost, and only https for the production domain
                             return (origin.StartsWith("http://localhost") || 
                                     origin.StartsWith("https://localhost")) ||
-                                    origin == "https://your-production-domain.com";
+                                    origin.Contains("https://students-chat.org");
                         })
                         .AllowAnyHeader()
                         .AllowAnyMethod());
