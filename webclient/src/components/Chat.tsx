@@ -167,7 +167,7 @@ function Chat() {
 							justifyContent: 'center',
 							alignItems: 'center'
 						}}>
-							<Canvas shadows camera={{ position: [0, 0, 8], fov: 42 }}>
+							<Canvas shadows camera={{ position: [0, 0, 8], fov: 60 }}>
 								<AvatarScene speech={speech!} />
 							</Canvas>
 						</div>

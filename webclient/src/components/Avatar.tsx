@@ -95,20 +95,17 @@ function Avatar({ groupProps, speech }: AvatarProps) {
 		console.log(nodes.Wolf3D_Head.morphTargetDictionary);
 		nodes.Wolf3D_Head.morphTargetInfluences![nodes.Wolf3D_Head.morphTargetDictionary!["viseme_PP"]] = 1;
 		nodes.Wolf3D_Teeth.morphTargetInfluences![nodes.Wolf3D_Teeth.morphTargetDictionary!["viseme_PP"]] = 1;
-
-	}, []);	
+		nodes.Wolf3D_Head.morphTargetInfluences![nodes.Wolf3D_Head.morphTargetDictionary!["smile"]] = 1;
+	}, []);		
 
 	useEffect(() => {
-		console.log("Animation changed to", animation);
-
-		// Ensure actions and actions[animation] exist
-		if (actions && actions[animation]) {
-			actions[animation].reset().fadeIn(0.5).play();			
-			// Cleanup on unmount
-			return () => actions[animation]!.fadeOut(0.5);
+		if (actions && actions.Idle) {
+			actions.Idle.play(); // Remove reset and fadeIn to avoid unnecessary interruptions
 		}
-		return () => { };
-	}, [animation,actions]);
+	}, [actions]);
+
+
+
 
 	useEffect(() => {
 		if (speech.audioUrl === '' || speech.mouthCuesUrl === '') return;
