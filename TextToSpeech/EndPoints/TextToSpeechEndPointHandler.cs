@@ -26,7 +26,7 @@ namespace TextToSpeech.EndPointHandlers
             _logger.LogInformation($"Handling TextToSpeechEndPoint with text: {data.Text}");
             try
             {
-                await new SpeechGenerator().GenerateAndSaveAudioAsync(data.Text, $"{data.Guid}.mp3");
+                await new SpeechGenerator().GenerateAndSaveAudioAsync(data.Text, $"{data.Guid}.wav");
                 _logger.LogInformation($"TextToSpeechEndPoint handled successfully");
             }catch (System.Exception ex)
             {

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Identity.Web.Resource;
@@ -24,14 +25,54 @@ namespace WebApiGateway.Controllers
             _client = client;
             _speechServerConfiguration = serverConfiguration;
         }
-
-        [HttpPost(Name = "Generate")]
-        public async Task<ActionResult<TextToSpeechResponse>> Generate(string text)
+        [HttpPost("GenerateLipSync", Name = "GenerateLipSync")]
+        public async Task<ActionResult> Generate(Models.LipSyncRequest request)
         {
-            _logger.LogInformation("Generating speech for text: {text}", text);
+            string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string outputFileName = $"{request.Guid}.json"; 
+            string audioFileName = $"{request.Guid}.wav"; 
+
+            string outputFilePath = Path.Combine(documentsPath, outputFileName);
+            string audioFilePath = Path.Combine(documentsPath, audioFileName);                                    
+
+            var processInfo = new ProcessStartInfo
+            {
+                FileName = "C:\\Rhubarb-Lip-Sync-1.13.0\\rhubarb", // Assuming rhubarb is in PATH, otherwise provide the full path
+                Arguments = $"-f json -r phonetic -o \"{outputFilePath}\" \"{audioFilePath}\"",
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false, // Required for redirection
+                CreateNoWindow = true // Avoid showing a console window
+            };
+
+            try
+            {
+                using (var process = Process.Start(processInfo))
+                {
+                    var output = process.StandardOutput.ReadToEnd();
+                    var error = process.StandardError.ReadToEnd();
+                    process.WaitForExit();
+
+                    if (process.ExitCode != 0)
+                    {
+                        return StatusCode(500, $"Error: {error}");
+                    }
+
+                    return Ok($"Output: {output}");
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Exception: {ex.Message}");
+            }
+        }
+        [HttpPost("GenerateSpeech", Name = "GenerateSpeech")]
+        public async Task<ActionResult<TextToSpeechResponse>> Generate(Models.TextToSpeechRequest request)
+        {
+            _logger.LogInformation("Generating speech for text: {text}", request.Text);
             var guid = Guid.NewGuid().ToString();
             //TODO:properly await or queue the process
-            ProcessText(text,guid);            
+            ProcessText(request.Text,guid);            
             return Ok(new TextToSpeechResponse()
             {
                 FileName = guid
@@ -44,7 +85,7 @@ namespace WebApiGateway.Controllers
             _userChatHistory += "\n" + text;
             _agentChatHistory += "\n" + responseFromChatGpt.ClearTextFormat;
             var responseFromSpeechServer=await _client.Send(new TcpRequest("TextToSpeech",
-                JsonSerializer.Serialize(new TextToSpeechRequest
+                JsonSerializer.Serialize(new Shared.Requests.TextToSpeechRequest
                 {
                     Text = responseFromChatGpt.SsmlFormat,
                     Guid = guid

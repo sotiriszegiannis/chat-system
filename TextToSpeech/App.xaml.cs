@@ -104,7 +104,7 @@ namespace TextToSpeech
                 // Ensure the current window is active
                 Window.Current.Activate();
 
-                EndPoints.Register(_server);
+                EndPoints.Register(_server);                
                 Task.Run(() =>
                 {
                     _server.StartListening();

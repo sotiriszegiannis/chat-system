@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.1184077">
+  <ItemGroup>
+    <None Remove=".vscode\animations\**" />
+    <TypeScriptConfiguration Remove=".vscode\animations\**" />
+  </ItemGroup>
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|AnyCPU">
       <Configuration>Debug</Configuration>
@@ -23,6 +27,6 @@
     <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
   </PropertyGroup>
   <Target Name="PrepublishScript" BeforeTargets="Publish">
-	<Exec Command="npm run build" />
+    <Exec Command="npm run build" />
   </Target>
 </Project>
