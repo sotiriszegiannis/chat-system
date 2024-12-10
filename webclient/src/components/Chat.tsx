@@ -3,7 +3,8 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { Environment, useTexture } from "@react-three/drei";
 import Avatar from './Avatar';
-import { SendToApi } from '../services/HttpClient';
+import { SendToApi,PollUrl } from '../services/HttpClient';
+import { Speech } from '../models/Shared';
 enum InteractionState {
 	ReadyToStartListening = 0,
 	Listening = 1,
@@ -12,10 +13,9 @@ enum InteractionState {
 	ResponseHasBeenPlayed = 4
 }
 interface AvatarSceneProps {
-	audioUrl: string;
-	mouthCuesUrl: string;
+	speech:Speech
 }
-function AvatarScene({ audioUrl, mouthCuesUrl }: AvatarSceneProps) {
+function AvatarScene({ speech }: AvatarSceneProps) {
 	const texture = useTexture('/textures/classroom.jpeg');
 	const { viewport } = useThree();
 	const aspect = texture.image.width / texture.image.height;
@@ -25,7 +25,7 @@ function AvatarScene({ audioUrl, mouthCuesUrl }: AvatarSceneProps) {
 	return (
 		<>
 			<color attach="background" args={["#ececec"]} />
-			<Avatar groupProps={{ position: [0, -3, 5], scale: 2 }} speech={{audioUrl:audioUrl,mouthCuesUrl:mouthCuesUrl}} />
+			<Avatar groupProps={{ position: [0, -3, 5], scale: 2 }} speech={speech} />
 			<Environment preset="sunset" />
 			<mesh>
 				<planeGeometry args={[planeWidth, planeHeight]} />
@@ -41,24 +41,38 @@ function Chat() {
 	const [fileName, setFileName] = useState('');
 	const [transcript, setTranscript] = useState('');
 	const [error, setError] = useState<string | null>(null);
+	const [speech, setSpeech] = useState<Speech | null>(null);
 	const [interimTranscript, setInterimTranscript] = useState('');
 	const [lastPlayedFileName, setLastPlayedFileName] = useState('');
 	const [interactionState, setInteractionState] = useState(InteractionState.ReadyToStartListening);
 	let recognition: any;
 	const interactionStateRef = useRef(interactionState);
-
+	
 	useEffect(() => {
 		interactionStateRef.current = interactionState;
 	}, [interactionState]);
 	useEffect(() => {
 		if (interactionStateRef.current == InteractionState.WaitingForResponse && fileName !== '') {
-			const url = `${speechResponsesAudioFilesUrl}/${fileName}.wav`; // Replace with the URL you want to check
-			const interval = setInterval(() => checkUrl(url), 450);
-
-			// Cleanup interval on component unmount
-			return () => {
-				clearInterval(interval);
-			}
+			const speechUrl = `${speechResponsesAudioFilesUrl}/${fileName}.wav`;
+			const lipSyncUrl = `${speechResponsesAudioFilesUrl}/${fileName}.json`;
+			PollUrl(speechUrl)
+				.then(async () => {
+					console.log("speech received for " + fileName);
+					await SendToApi({ Guid: fileName }, `${webApiUrl}/GenerateLipSync`);
+					return PollUrl(lipSyncUrl);
+				})
+				.then(() => {
+					console.log("lipsync received for " + fileName);
+					setInteractionState(InteractionState.ResponseHasBeenReceived); // URL exists and returns a 200
+					setSpeech(new Speech(speechUrl, lipSyncUrl));
+					setLastPlayedFileName(fileName);
+					setInteractionState(InteractionState.ReadyToStartListening);
+				})
+				.catch((error) => {
+					setInteractionState(InteractionState.ReadyToStartListening);
+					console.error("Polling error:", error);
+				});
+			return () => {}
 		}
 
 	}, [interactionState, fileName]);
@@ -71,33 +85,7 @@ function Chat() {
 		audioRef.current.play();
 		audioRef.current.onended = onEndcallback;
 	};
-	const checkUrl = (url: string) => {
-		if (lastPlayedFileName.trim() == '' || !url.includes(lastPlayedFileName)) {
-			fetch(url)
-				.then(response => {
-					if (response.status === 200) {
-						setInteractionState(InteractionState.ResponseHasBeenReceived); // URL exists and returns a 200
-						if (audioRef.current) {
-							audioRef.current.pause();
-							audioRef.current.currentTime = 0; // Reset the time
-							audioRef.current = new Audio(`${speechResponsesAudioFilesUrl}/${fileName}.mp3`);
-							audioRef.current.onended = () => {
-								setInteractionState(InteractionState.ReadyToStartListening);
-							}
-							audioRef.current.play();
-							setLastPlayedFileName(fileName);
-						}
-					} else if (response.status === 404) {
-						// Handle 404 silently without logging to console
-						// You can leave this block empty or just return here if needed
-						return;
-					}
-				})
-				.catch(() => {
-					return;
-				});
-		}
-	};
+	
 
 	if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
 		const SpeechRecognition =
@@ -146,7 +134,7 @@ function Chat() {
 		setTranscript(interimTranscript);
 		setInteractionState(InteractionState.WaitingForResponse);
 		recognition.stop();
-		SendToApi({ text: interimTranscript }, `${webApiUrl}\GenerateSpeech`)
+		SendToApi({ text: interimTranscript }, `${webApiUrl}/GenerateSpeech`)
 			.then((data) => {
 				setFileName((data as any).fileName);
 				console.log('Response from API:', data);
@@ -154,36 +142,7 @@ function Chat() {
 			.catch((error) => {
 				console.error("Error:", error);
 			});
-	};
-	//function SendToApi(text: string) {
-	//	// URL of the API
-	//	const apiUrl = webApiUrl;
-
-	//	// Send a POST request
-	//	fetch(`${apiUrl}?text=${encodeURIComponent(text)}`, {
-	//		method: 'POST',
-	//		headers: {
-	//			'accept': '*/*',
-	//			'Content-Type': 'application/json', // Optional, depending on API requirements
-	//		},
-	//		body: '', // Empty body
-	//	})
-	//		.then((response) => {
-	//			if (!response.ok) {
-	//				throw new Error(`HTTP error! Status: ${response.status}`);
-	//			}
-
-	//			return response.json(); // Parse the JSON response
-	//		})
-	//		.then((data) => {
-	//			setFileName((data as any).fileName);
-	//			console.log('Response from API:', data);
-	//		})
-	//		.catch((error) => {
-	//			console.error('Error during POST request:', error);
-	//		});
-
-	//}
+	};	
 	return (
 		<>
 			<div>
@@ -192,8 +151,8 @@ function Chat() {
 				</button>
 				<div style={{ display: showForm ? 'block' : 'none' }}>
 					<div style={{
-						width: '50vw',
-						height: '50vh',
+						width: '95vw',
+						height: '80vh',
 						display: 'flex',
 						justifyContent: 'center',
 						alignItems: 'center',
@@ -201,20 +160,19 @@ function Chat() {
 						overflow: 'hidden' // Prevent scrollbars
 					}}>
 						<div style={{
-							width: '50%',
-							height: '50%',
+							width: '95%',
+							height: '95%',
 							border: '1px solid black',
 							display: 'flex', // Optional: Centers content inside this div if needed
 							justifyContent: 'center',
 							alignItems: 'center'
 						}}>
 							<Canvas shadows camera={{ position: [0, 0, 8], fov: 42 }}>
-								<AvatarScene audioUrl="" mouthCuesUrl=""/>
+								<AvatarScene speech={speech!} />
 							</Canvas>
 						</div>
-					</div>
-					{/*<img src={teacherAvatar} style={{ height: '30em', display: 'block' }} />*/}
-					{error && <p style={{ color: 'red' }}>{error}</p>}
+					</div>					
+					{/*{error && <p style={{ color: 'red' }}>{error}</p>}*/}
 					<button onClick={startListening} disabled={interactionState != InteractionState.ReadyToStartListening}>
 						Start Listening
 					</button>

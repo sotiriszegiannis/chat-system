@@ -8,6 +8,7 @@ import { useGLTF, useFBX, useAnimations } from '@react-three/drei'
 import { SkeletonUtils, GLTF } from 'three-stdlib'
 import { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { Speech } from '../models/Shared';
 const corresponding: Record<"A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "X", string> = {
 	A: "viseme_PP",
 	B: "viseme_kk",
@@ -49,10 +50,6 @@ interface AvatarProps {
 	groupProps: JSX.IntrinsicElements['group'];
 	speech?: Speech;
 }
-interface Speech {
-	audioUrl: string;
-	mouthCuesUrl: string;
-}
 
 // Interface for the metadata section
 interface Metadata {
@@ -75,16 +72,16 @@ interface LipSyncData {
 
 
 function Avatar({ groupProps, speech }: AvatarProps) {
-	speech= speech || { audioUrl: '', mouthCuesUrl: '' };
+	speech = speech || { audioUrl: '', mouthCuesUrl: '' };
 	const { animations: idleAnimation } = useFBX('/animations/Idle.fbx')
-	const { animations: greetingAnimation } = useFBX('/animations/Standing Greeting.fbx')	
+	const { animations: greetingAnimation } = useFBX('/animations/Standing Greeting.fbx')
 	const [animation, setAnimation] = useState("Idle");
 	const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 	const [lipsync, setLipsync] = useState<LipSyncData | null>(null);
 	const { scene } = useGLTF('/models/avatar.glb')
 	const clone = React.useMemo(() => SkeletonUtils.clone(scene), [scene])
 	const { nodes, materials } = useGraph(clone) as GLTFResult
-	
+
 	idleAnimation[0].name = 'Idle'
 	greetingAnimation[0].name = 'Greeting'
 
@@ -98,43 +95,57 @@ function Avatar({ groupProps, speech }: AvatarProps) {
 		console.log(nodes.Wolf3D_Head.morphTargetDictionary);
 		nodes.Wolf3D_Head.morphTargetInfluences![nodes.Wolf3D_Head.morphTargetDictionary!["viseme_PP"]] = 1;
 		nodes.Wolf3D_Teeth.morphTargetInfluences![nodes.Wolf3D_Teeth.morphTargetDictionary!["viseme_PP"]] = 1;
-	}, []);
+
+	}, []);	
 
 	useEffect(() => {
 		console.log("Animation changed to", animation);
 
 		// Ensure actions and actions[animation] exist
 		if (actions && actions[animation]) {
-			actions[animation].reset().fadeIn(0.5).play();
-
+			actions[animation].reset().fadeIn(0.5).play();			
 			// Cleanup on unmount
 			return () => actions[animation]!.fadeOut(0.5);
 		}
 		return () => { };
-	}, [animation, actions]);
+	}, [animation,actions]);
 
 	useEffect(() => {
-		if(speech.audioUrl === '' || speech.mouthCuesUrl === '') return;
-		const jsonFile = useLoader(THREE.FileLoader, speech.mouthCuesUrl);
+		if (speech.audioUrl === '' || speech.mouthCuesUrl === '') return;
 
-		// Ensure the result is a string
-		const jsonString =
-			typeof jsonFile === "string"
-				? jsonFile
-				: new TextDecoder("utf-8").decode(jsonFile);
-		const parsedLipsync = JSON.parse(jsonString);
-		if (lipsync !== parsedLipsync) {
-			setLipsync(parsedLipsync);
+		try {
+			const loadJson = async () => {
+				try {
+					const response = await fetch(speech.mouthCuesUrl);
+					if (!response.ok) {
+						throw new Error(`Failed to fetch JSON: ${response.statusText}`);
+					}
+					const parsedLipsync = await response.json();
+					if (lipsync !== parsedLipsync) {
+						setLipsync(parsedLipsync);
+					}
+
+					const newAudio = new Audio(speech.audioUrl);
+					if (audio == null || audio?.src !== newAudio.src) {
+						setAudio(newAudio);
+						newAudio?.play();
+					}
+				} catch (error) {
+					console.error("Error loading JSON file:", error);
+				}
+			};
+
+			(async () => {
+				await loadJson();
+			})();
+		} catch (err) {
+			console.log(err);
 		}
+	}, [speech.audioUrl, speech.mouthCuesUrl]);
 
-		const newAudio = new Audio(speech.audioUrl);
-		if (audio==null || audio?.src !== newAudio.src) {
-			setAudio(newAudio);
-			audio?.play();
-		}
-	}, [speech.audioUrl,speech.mouthCuesUrl]);
-
-	useFrame(() => {
+	useFrame((state) => {
+		if (group !== null)
+			group.current.getObjectByName("Head").lookAt(state.camera.position);
 		if (!audio?.paused && lipsync) {
 			Object.values(corresponding).forEach((value) => {
 				nodes.Wolf3D_Head.morphTargetInfluences![nodes.Wolf3D_Head.morphTargetDictionary![value]] = 0;
@@ -144,12 +155,12 @@ function Avatar({ groupProps, speech }: AvatarProps) {
 			for (let i = 0; i < lipsync!.mouthCues!.length; i++) {
 				const mouthCue = lipsync!.mouthCues[i]!;
 				if (currentAudioTime >= mouthCue.start && currentAudioTime <= mouthCue.end) {
-					console.log(mouthCue.value);
+					//console.log(mouthCue.value);
 					nodes.Wolf3D_Head.morphTargetInfluences![nodes.Wolf3D_Head.morphTargetDictionary![corresponding[mouthCue.value]]] = 1;
 					nodes.Wolf3D_Teeth.morphTargetInfluences![nodes.Wolf3D_Teeth.morphTargetDictionary![corresponding[mouthCue.value]]] = 1;
-					console.log("current audio time:" + currentAudioTime);
-					console.log(nodes.Wolf3D_Head.morphTargetDictionary![corresponding[mouthCue.value]]);
-					console.log(nodes.Wolf3D_Teeth.morphTargetDictionary![corresponding[mouthCue.value]]);
+					//console.log("current audio time:" + currentAudioTime);
+					//console.log(nodes.Wolf3D_Head.morphTargetDictionary![corresponding[mouthCue.value]]);
+					//console.log(nodes.Wolf3D_Teeth.morphTargetDictionary![corresponding[mouthCue.value]]);
 					break;
 				}
 			}

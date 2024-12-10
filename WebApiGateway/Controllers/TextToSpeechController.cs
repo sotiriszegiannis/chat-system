@@ -58,7 +58,7 @@ namespace WebApiGateway.Controllers
                         return StatusCode(500, $"Error: {error}");
                     }
 
-                    return Ok($"Output: {output}");
+                    return Ok();
                 }
             }
             catch (Exception ex)
