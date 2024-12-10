@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Identity.Web.Resource;
 using Shared.Requests;
 using Tcp;
+using WebApiGateway.Configuration;
 using WebApiGateway.Models;
 
 namespace WebApiGateway.Controllers
@@ -17,24 +18,26 @@ namespace WebApiGateway.Controllers
         private readonly ILogger<TextToSpeechController> _logger;
         private readonly Client _client;
         private readonly ServerConfiguration _speechServerConfiguration;
+        private readonly AppConfig _appConfig;
         private static string _userChatHistory = string.Empty;
         private static string _agentChatHistory = string.Empty;
-        public TextToSpeechController(ILogger<TextToSpeechController> logger,Client client,ServerConfiguration serverConfiguration)
+        public TextToSpeechController(ILogger<TextToSpeechController> logger,Client client,ServerConfiguration serverConfiguration,AppConfig appConfig)
         {
             _logger = logger;
             _client = client;
             _speechServerConfiguration = serverConfiguration;
+            _appConfig = appConfig;
         }
         [HttpPost("GenerateLipSync", Name = "GenerateLipSync")]
         public async Task<ActionResult> Generate(Models.LipSyncRequest request)
         {
-            string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string documentsPath = _appConfig.LipSyncOutputDir;
             string outputFileName = $"{request.Guid}.json"; 
             string audioFileName = $"{request.Guid}.wav"; 
 
             string outputFilePath = Path.Combine(documentsPath, outputFileName);
             string audioFilePath = Path.Combine(documentsPath, audioFileName);                                    
-
+            _logger.LogInformation($"Generating lip sync for audio file: {audioFilePath} with destination file {outputFileName}");
             var processInfo = new ProcessStartInfo
             {
                 FileName = "C:\\Rhubarb-Lip-Sync-1.13.0\\rhubarb", // Assuming rhubarb is in PATH, otherwise provide the full path
@@ -63,6 +66,7 @@ namespace WebApiGateway.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error occurred while generating lip sync");
                 return StatusCode(500, $"Exception: {ex.Message}");
             }
         }

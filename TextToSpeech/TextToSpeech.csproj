@@ -130,9 +130,10 @@
     </Compile>
     <Compile Include="AppConfiguration.cs" />
     <None Include="LoopbackExemptionScript.ps1" />
+    <Compile Include="CheckNetIsolation.cs" />
     <Compile Include="UwpFileSink.cs" />
-    <Compile Include="POCO\AppConfig.cs" />
-    <Compile Include="POCO\SpeechServerConfig.cs" />
+    <Compile Include="Configuration\AppConfig.cs" />
+    <Compile Include="Configuration\SpeechServerConfig.cs" />
     <Compile Include="SpeechGenerator.cs" />
     <Compile Include="EndPoints\TextToSpeechEndPointHandler.cs" />
     <Compile Include="Interfaces\IEndPointHandler.cs" />

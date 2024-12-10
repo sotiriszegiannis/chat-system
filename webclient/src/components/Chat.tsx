@@ -40,10 +40,10 @@ function Chat() {
 	const [showForm, setShowForm] = useState(false);
 	const [fileName, setFileName] = useState('');
 	const [transcript, setTranscript] = useState('');
-	const [error, setError] = useState<string | null>(null);
+	//const [error, setError] = useState<string | null>(null);
 	const [speech, setSpeech] = useState<Speech | null>(null);
 	const [interimTranscript, setInterimTranscript] = useState('');
-	const [lastPlayedFileName, setLastPlayedFileName] = useState('');
+	//const [lastPlayedFileName, setLastPlayedFileName] = useState('');
 	const [interactionState, setInteractionState] = useState(InteractionState.ReadyToStartListening);
 	let recognition: any;
 	const interactionStateRef = useRef(interactionState);
@@ -65,7 +65,7 @@ function Chat() {
 					console.log("lipsync received for " + fileName);
 					setInteractionState(InteractionState.ResponseHasBeenReceived); // URL exists and returns a 200
 					setSpeech(new Speech(speechUrl, lipSyncUrl));
-					setLastPlayedFileName(fileName);
+					//setLastPlayedFileName(fileName);
 					setInteractionState(InteractionState.ReadyToStartListening);
 				})
 				.catch((error) => {
@@ -113,10 +113,10 @@ function Chat() {
 		};
 
 		recognition.onerror = (event: any) => {
-			setError(`Error occurred: ${event.error}`);
+			console.error(`Error occurred: ${event.error}`);
 		};
 	} else {
-		setError('Speech Recognition API is not supported in this browser.');
+		console.error('Speech Recognition API is not supported in this browser.');
 	}
 	const playIntroSound = () => {
 		playAudio(`${speechResponsesAudioFilesUrl}/init-mic-white-noise.mp3`, () => {
