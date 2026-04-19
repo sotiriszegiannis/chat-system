@@ -1,0 +1,442 @@
+{
+	"global_memory_size": 200,
+	"units": [
+		{
+			"id": "1",
+			"next_unit": "2",
+			"name": "αρχική γνωριμία-εγγραφή",
+			"type": "start",
+			"prompts": [
+				{
+					"Id": "1",
+					"type": "question",
+					"goal": "Πώς είναι το όνομά σου;",
+					"message": {
+						"text": "πώς ειναι το ονομα σου;",
+						"ssml": ""
+					},
+					"possible_answers": [],
+					"next_prompt": "2",
+					"conversation": {}
+				},
+				{
+					"Id": "2",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Σε ποιά τάξη είσαι;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "3",
+					"conversation": {}
+				},
+				{
+					"Id": "3",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Ποια είναι τα δυνατά σου σημεία πιστεύεις;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "4",
+					"conversation": {}
+				},
+				{
+					"Id": "4",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Υπάρχουν τομείς που χρειάζεσαι περισσότερη υποστήριξη;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "5",
+					"conversation": {}
+				},
+				{
+					"Id": "5",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Τι σε ηρεμεί η ευχαριστεί",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "6",
+					"conversation": {}
+				},
+				{
+					"Id": "6",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Τι σου προκαλεί άγχος ή δυσφορία;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "7",
+					"conversation": {}
+				},
+				{
+					"Id": "7",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Ποιά είναι τα αγαπημένα σου θέματα ή δραστηριότητες;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "8",
+					"conversation": {}
+				},
+				{
+					"Id": "8",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Υπάρχουν συγκεκριμένοι χαρακτήρες, παιχνίδια ή ιστορίες που προτιμάς;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "",
+					"conversation": {}
+				}
+			]
+		},
+		{
+			"Id": "2",
+			"next_unit": "3",
+			"name": "καθημερινά σενάρια",
+			"type": "generic",
+			"prompts": [
+				{
+					"Id": "1",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Καλως ήρθες.Τι έκανες σήμερα;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [
+						{
+							"user_prompt": "Τίποτα.",
+							"prompt_id": "1.1"
+						},
+						{
+							"user_prompt": "Πήγα σχολείο.",
+							"prompt_id": "1.2"
+						},
+						{
+							"user_prompt": "Έπαιξα με το tablet μου.",
+							"prompt_id": "1.3"
+						}
+					],
+					"next_prompt": "2",
+					"conversation": {}
+				},
+				{
+					"Id": "1.1",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Καταλαβαίνω, μερικές φορές δεν έχουμε όρεξη για πολλά.",
+						"ssml": "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xml:lang=\"el-GR\"><voice name=\"Microsoft Stefanos\"><prosody rate=\"medium\" pitch=\"high\">Καταλαβαίνω, μερικές φορές δεν έχουμε όρεξη για πολλά.<break time=\"400ms\"/></prosody></voice></speak>"
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "2",
+					"conversation": {}
+				},
+				{
+					"Id": "1.2",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Τέλεια! Πώς ήταν το σχολείο σήμερα; Έμαθες κάτι καινούριο;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [
+						{
+							"user_prompt": "Ναί",
+							"prompt_id": "1.2.1"
+						},
+						{
+							"user_prompt": "Όχι",
+							"prompt_id": "2"
+						}
+					],
+					"next_prompt": "2",
+					"conversation": {}
+				},
+				{
+					"Id": "1.2.1",
+					"type": "conversation",
+					"goal": "",
+					"message": {
+						"text": "Πές μου λοιπόν. Τι έμαθες;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "2",
+					"conversation": {
+						"topic": "",
+						"description": "",
+						"max_duration": 60,
+						"ending_que": "Ωραία.",
+						"summarization": {
+							"frequency": 5,
+							"size": 50
+						}
+					}
+				},
+				{
+					"Id": "1.3",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Τι σου αρέσει σε αυτό;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "2",
+					"conversation": {}
+				},				
+				{
+					"Id": "2",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Πώς ήταν το σχολείο σήμερα; Έκανες κάτι που σου άρεσε;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [
+						{
+							"user_prompt": "Ναι, μου άρεσε το μάθημα",
+							"prompt_id": "2.1"
+						},
+						{
+							"user_prompt": "Όχι, δεν μου άρεσε το σχολείο σήμερα.",
+							"prompt_id": "2.2"
+						},
+						{
+							"user_prompt": "Δεν θυμάμαι.",
+							"prompt_id": "2.3"
+						}
+					],
+					"next_prompt": "3",
+					"conversation": {}
+				},
+				{
+					"Id": "2.1",
+					"type": "conversation",
+					"goal": "",
+					"message": {
+						"text": "Χαίρομαι που σου  άρεσε! Τι ήταν το καλύτερο μέρος του μαθήματος;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "3",
+					"conversation": {
+						"topic": "",
+						"description": "",
+						"max_duration": 60,
+						"ending_que": "Ωραία.",
+						"summarization": {
+							"frequency": 5,
+							"size": 50
+						}
+					}
+				},
+				{
+					"Id": "2.2",
+					"type": "conversation",
+					"goal": "",
+					"message": {
+						"text": "Λυπάμαι που δεν  σου άρεσε το σχολείο. Υπήρξε κάτι συγκεκριμένο που σε ενόχλησε; Ίσως μπορούμε να το συζητήσουμε και να βρούμε λύσεις.",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "3",
+					"conversation": {
+						"topic": "εξερεύνηση των αιτιών που δεν άρεσε στο παιδί το σχολείο",
+						"description": "",
+						"max_duration": 60,
+						"ending_que": "Ωραία.",
+						"summarization": {
+							"frequency": 5,
+							"size": 50
+						}
+					}
+				},
+				{
+					"Id": "2.3",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Είναι εντάξει αν δεν θυμάσαι. Μπορούμε να μιλήσουμε για κάτι που σου αρέσει γενικά στο σχολείο ή για κάτι άλλο που θέλεις.",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [
+						{
+							"user_prompt": "Ναί",
+							"prompt_id": "2.3.1"
+						},
+						{
+							"user_prompt": "Όχι",
+							"prompt_id": "3"
+						}
+					],
+					"next_prompt": "3",
+					"conversation": {}
+				},
+				{
+					"Id": "2.3.1",
+					"type": "conversation",
+					"goal": "",
+					"message": {
+						"text": "Πές μου λοιπόν, τι θές να πούμε;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "3",
+					"conversation": {
+						"topic": "γενική συζύτηση γύρω απο διάφορα θέματα",
+						"description": "",
+						"max_duration": 60,
+						"ending_que": "Ωραία.",
+						"summarization": {
+							"frequency": 5,
+							"size": 50
+						}
+					}
+				},
+				{
+					"Id": "3",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Τώρα που έμαθα τα νέα σου θέλεις να ξεκινήσουμε τη μελέτη για την αυριανή ημέρα;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [
+						{
+							"user_prompt": "Ναι",
+							"prompt_id": "3.1"
+						},
+						{
+							"user_prompt": "Όχι",
+							"prompt_id": "4"
+						}
+					],
+					"next_prompt": "4",
+					"conversation": {}
+				},
+				{
+					"Id": "3.1",
+					"type": "conversation",
+					"goal": "",
+					"message": {
+						"text": "Ωραία. Πές μου πώς θές να ξεκινήσουμε.",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "4",
+					"conversation": {
+						"topic": "βοήθεια στα σχολικά μαθήματα",
+						"description": "",
+						"max_duration": 600,
+						"ending_que": "Ωραία.",
+						"summarization": {
+							"frequency": 5,
+							"size": 50
+						}
+					}
+				},
+				{
+					"Id": "4",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Θα ήθελες να κουβεντιάσουμε για κάτι άλλο;",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [
+						{
+							"user_prompt": "Ναι",
+							"prompt_id": "4.1"
+						},
+						{
+							"user_prompt": "Όχι",
+							"prompt_id": ""
+						}
+					],
+					"next_prompt": "",
+					"conversation": {}
+				},
+				{
+					"Id": "4.1",
+					"type": "conversation",
+					"goal": "",
+					"message": {
+						"text": "Πές μου λοιπόν.",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "",
+					"conversation": {
+						"topic": "γενική συζύτηση γύρω απο διάφορα θέματα",
+						"description": "",
+						"max_duration": 900,
+						"ending_que": "Ωραία.",
+						"summarization": {
+							"frequency": 5,
+							"size": 50
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "3",
+			"name": "τέλος συνεδρίας",
+			"type": "end",
+			"prompts": [
+				{
+					"Id": "1",
+					"type": "question",
+					"goal": "",
+					"message": {
+						"text": "Απ ότι φαίνεται τελειώσαμε για σήμερα. Βρίσκομαι πάντα εδώ για εσένα. Να έχεις μια όμορφη μέρα!",
+						"ssml": ""
+					},
+					"requested_information": [],
+					"possible_answers": [],
+					"next_prompt": "",
+					"conversation": {}
+				}
+			]
+		}
+	]
+}
